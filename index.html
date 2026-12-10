@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0F766E">
+  <meta name="description" content="左膝关节镜下半月板成形术 90 天康复每日陪练、节拍计时、走路限额与打卡伴侣">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="左膝康复">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <title>左膝康复伴侣 · 半月板术后90天</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部栏 -->
+    <header class="top-bar">
+      <div class="top-bar__brand">
+        <img src="assets/icon.svg" alt="" width="32" height="32" class="top-bar__logo">
+        <div>
+          <h1 class="top-bar__title">左膝康复伴侣</h1>
+          <p class="top-bar__sub" id="topSubTitle">北京清华长庚医院 · 半月板成形术</p>
+        </div>
+      </div>
+      <div class="top-bar__actions">
+        <button type="button" class="pill-btn pill-btn--streak" id="streakJumpBtn" aria-label="查看连续打卡记录">
+          <span aria-hidden="true">🔥</span>
+          <span id="headerStreakText">0天</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 预览非今日模式提示条 -->
+    <div class="preview-banner" id="previewBanner" hidden>
+      <span id="previewBannerText">正在预览未来阶段</span>
+      <button type="button" class="btn-chip" id="returnTodayBtn">回到今天</button>
+    </div>
+
+    <!-- 主内容区 -->
+    <main class="main-content" id="mainContent">
+      <!-- ==================== TAB 1: 今日 ==================== -->
+      <section class="tab-panel" id="panel-today" aria-label="今日康复任务">
+        <!-- Hero 阶段驾驶舱 -->
+        <article class="hero-card" id="heroCard">
+          <div class="hero-card__top">
+            <div>
+              <div class="day-switcher">
+                <button type="button" class="icon-btn-sm" id="prevDayBtn" aria-label="查看前一天">‹</button>
+                <span class="hero-day-badge" id="heroDayBadge">术后第 1 天</span>
+                <button type="button" class="icon-btn-sm" id="nextDayBtn" aria-label="查看后一天">›</button>
+              </div>
+              <h2 class="hero-phase-title" id="heroPhaseTitle">早期 · 消肿防血栓与唤醒</h2>
+              <p class="hero-date-meta" id="heroDateMeta">2026年12月10日 周四</p>
+            </div>
+            <div class="progress-ring-wrap" aria-label="今日核心训练完成度">
+              <div class="progress-ring" id="todayProgressRing" style="--pct: 0;">
+                <div class="progress-ring__inner">
+                  <strong id="todayPctText">0%</strong>
+                  <span id="todayDoneCount">0/6</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="hero-metric">
+              <span class="hero-metric__label">今日角度目标</span>
+              <strong class="hero-metric__val" id="heroRomTarget">暂不强行屈膝</strong>
+            </div>
+            <div class="hero-metric">
+              <span class="hero-metric__label">下一个医疗节点</span>
+              <strong class="hero-metric__val" id="heroNextMilestone">3天后 · 拆棉花腿</strong>
+            </div>
+          </div>
+
+          <p class="hero-key-note" id="heroKeyNote"></p>
+        </article>
+
+        <!-- 今日特殊节点横幅（如拆棉花腿、拆线日自动出现） -->
+        <div class="milestone-alert" id="todayMilestoneAlert" hidden></div>
+
+        <!-- 每日护航条：走路额度 + 吃药 + 冰敷 + 屈伸3h安全锁 -->
+        <section class="guardrails-grid" aria-label="每日护理与安全限额">
+          <!-- 走路额度卡 -->
+          <article class="guard-card guard-card--wide" id="walkCard">
+            <div class="guard-card__head">
+              <div>
+                <span class="guard-card__eyebrow">🚶 医生手写：2周以内少走路</span>
+                <h3 class="guard-card__title" id="walkCardTitle">今日走路额度：<span id="walkUsedText">0</span> / <span id="walkLimitText">10</span> 分钟</h3>
+              </div>
+              <span class="status-pill" id="walkStatusPill">安全</span>
+            </div>
+            <div class="bar-track" aria-hidden="true">
+              <div class="bar-fill" id="walkBarFill" style="--fill: 0%;"></div>
+            </div>
+            <p class="guard-card__sub" id="walkNoteText"></p>
+            <div class="guard-actions">
+              <button type="button" class="btn-chip" data-walk-add="2">+2分</button>
+              <button type="button" class="btn-chip" data-walk-add="5">+5分</button>
+              <button type="button" class="btn-chip btn-chip--ghost" data-walk-add="-2">-2分</button>
+            </div>
+          </article>
+
+          <!-- 吃药打卡卡（Day 1–20 显示） -->
+          <article class="guard-card" id="medCard">
+            <span class="guard-card__eyebrow">💊 出院带药（共20天）</span>
+            <h3 class="guard-card__title">双氯芬酸钠 75mg</h3>
+            <p class="guard-card__sub">每日 1 粒口服，建议餐后</p>
+            <button type="button" class="btn-toggle" id="medToggleBtn" aria-pressed="false">今日未服药</button>
+          </article>
+
+          <!-- 快捷冰敷卡 -->
+          <article class="guard-card" id="iceCard">
+            <span class="guard-card__eyebrow">🧊 消肿镇痛必备</span>
+            <h3 class="guard-card__title">垫高冰敷 20 分钟</h3>
+            <p class="guard-card__sub">今日已冰敷 <strong id="iceCountText">0</strong> 次（垫毛巾）</p>
+            <button type="button" class="btn-toggle btn-toggle--teal" id="startIceTimerBtn">开启 20 分计时</button>
+          </article>
+        </section>
+
+        <!-- 屈伸 3 小时隔离安全提示（练完屈膝后动态出现） -->
+        <div class="safety-strip" id="flexionLockBanner" hidden>
+          <span aria-hidden="true">⏱️</span>
+          <span id="flexionLockText"></span>
+        </div>
+
+        <!-- 今日训练清单 -->
+        <section class="section-block" aria-labelledby="todayExercisesHeading">
+          <div class="section-head">
+            <h2 id="todayExercisesHeading">今日训练清单</h2>
+            <span class="section-hint" id="exerciseCountHint">点击卡片看示范图 · 点按钮快捷打卡</span>
+          </div>
+          <div class="exercise-list" id="exerciseList"></div>
+        </section>
+
+        <!-- 每日 5 秒膝盖晴雨表 -->
+        <section class="section-block" aria-labelledby="logHeading">
+          <div class="section-head">
+            <h2 id="logHeading">每日 5 秒膝盖晴雨表</h2>
+            <span class="section-hint">记录痛感与肿胀，复诊一目了然</span>
+          </div>
+          <article class="card log-card">
+            <div class="log-row">
+              <div class="log-label-line">
+                <label for="painRange">今日疼痛感 (0无痛 – 10剧痛)</label>
+                <strong class="log-val-badge" id="painValDisplay">未记录</strong>
+              </div>
+              <input type="range" id="painRange" min="0" max="10" step="1" value="2" class="range-input">
+              <div class="range-scale" aria-hidden="true"><span>0 无痛</span><span>3 轻微</span><span>6 中度</span><span>10 剧痛</span></div>
+            </div>
+
+            <div class="log-row">
+              <span class="log-label-line">今日膝关节肿胀程度</span>
+              <div class="seg-group" id="swellingGroup" role="group" aria-label="选择肿胀程度">
+                <button type="button" class="seg-btn" data-swelling="0">无肿胀</button>
+                <button type="button" class="seg-btn" data-swelling="1">微肿</button>
+                <button type="button" class="seg-btn" data-swelling="2">中度</button>
+                <button type="button" class="seg-btn" data-swelling="3">明显</button>
+              </div>
+            </div>
+
+            <div class="log-row log-row--inline">
+              <label for="romInput">今日估测屈膝角度 (°)</label>
+              <div class="rom-input-wrap">
+                <input type="number" id="romInput" inputmode="numeric" min="0" max="165" placeholder="如 80">
+                <span>°</span>
+              </div>
+            </div>
+
+            <div class="log-row">
+              <label for="noteInput">一句话康复随记（选填）</label>
+              <input type="text" id="noteInput" class="text-input" placeholder="如：今天拆棉花腿了，屈膝微紧但不痛">
+            </div>
+
+            <details class="redflag-details">
+              <summary>⚠️ 异常症状自检（发热 / 渗液 / 远端青紫苍白）</summary>
+              <div class="redflag-checks" id="redflagChecks"></div>
+            </details>
+
+            <div class="redflag-warning" id="redflagWarningBox" hidden>
+              <strong>🚨 符合《出院指导》复诊指征！</strong>
+              <p>您勾选了异常红线症状或疼痛/肿胀明显偏高，请立即暂停剧烈训练、垫高冰敷，并尽快联系北京清华长庚医院随访护士或及时复诊！</p>
+            </div>
+          </article>
+        </section>
+      </section>
+
+      <!-- ==================== TAB 2: 路线图 ==================== -->
+      <section class="tab-panel" id="panel-roadmap" aria-label="90天康复路线图" hidden>
+        <section class="section-block">
+          <div class="section-head">
+            <h2>✍️ 医生手写与核心医嘱速览</h2>
+          </div>
+          <article class="card handwritten-card" id="handwrittenNotesCard"></article>
+        </section>
+
+        <section class="section-block">
+          <div class="section-head">
+            <h2>🗺️ 90 天康复演进路线图</h2>
+            <span class="section-hint">点击任意阶段可提前预习动作</span>
+          </div>
+          <div class="timeline" id="roadmapTimeline"></div>
+        </section>
+
+        <section class="section-block">
+          <div class="section-head">
+            <h2>💡 康复避坑黄金锦囊</h2>
+          </div>
+          <div class="tips-grid" id="goldenTipsGrid"></div>
+        </section>
+      </section>
+
+      <!-- ==================== TAB 3: 打卡与成就 ==================== -->
+      <section class="tab-panel" id="panel-progress" aria-label="打卡统计与复诊报告" hidden>
+        <section class="stats-grid" aria-label="康复核心数据">
+          <article class="stat-card stat-card--accent">
+            <span class="stat-card__label">🔥 连续打卡</span>
+            <strong class="stat-card__val" id="statStreak">0 天</strong>
+            <span class="stat-card__sub" id="statCheckedDays">累计打卡 0 天</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-card__label">🦵 最高屈膝角度</span>
+            <strong class="stat-card__val" id="statBestRom">--°</strong>
+            <span class="stat-card__sub">目标：健侧同角 150°+</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-card__label">🦶 累计踝泵</span>
+            <strong class="stat-card__val" id="statAnkle">0</strong>
+            <span class="stat-card__sub">防血栓消肿神器</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-card__label">💪 累计肌力组数</span>
+            <strong class="stat-card__val" id="statSets">0 组</strong>
+            <span class="stat-card__sub" id="statIce">冰敷 0 次</span>
+          </article>
+        </section>
+
+        <section class="section-block">
+          <div class="section-head">
+            <h2>🟩 90 天康复打卡热力图</h2>
+            <span class="section-hint">点击方格查看当日记录</span>
+          </div>
+          <article class="card heatmap-card">
+            <div class="heatmap-grid" id="heatmapGrid"></div>
+            <div class="heatmap-legend" aria-hidden="true">
+              <span>未练</span>
+              <i class="hm-cell hm-l0"></i>
+              <i class="hm-cell hm-l1"></i>
+              <i class="hm-cell hm-l2"></i>
+              <i class="hm-cell hm-l3"></i>
+              <span>全勤</span>
+            </div>
+            <div class="heatmap-inspector" id="heatmapInspector" hidden></div>
+          </article>
+        </section>
+
+        <section class="section-block">
+          <div class="section-head">
+            <h2>🏅 阶段里程碑勋章墙</h2>
+          </div>
+          <div class="badges-grid" id="badgesGrid"></div>
+        </section>
+
+        <section class="section-block">
+          <div class="section-head">
+            <h2>🩺 复诊助手 & 数据安全</h2>
+          </div>
+          <article class="card action-stack-card">
+            <button type="button" class="btn-primary btn-full" id="openReportBtn">生成医院复诊摘要（近7天进度）</button>
+            <div class="backup-row">
+              <button type="button" class="btn-secondary" id="exportBackupBtn">导出备份文件</button>
+              <button type="button" class="btn-secondary" id="copyBackupBtn">复制备份码</button>
+              <button type="button" class="btn-secondary" id="importBackupBtn">恢复数据</button>
+            </div>
+            <p class="muted-note">打卡记录保存在你的手机本地，免登录、隐私零上传；换手机前点一下备份即可完整迁移。</p>
+          </article>
+        </section>
+      </section>
+
+      <!-- ==================== TAB 4: 提醒与设置 ==================== -->
+      <section class="tab-panel" id="panel-settings" aria-label="提醒与设置" hidden>
+        <section class="section-block">
+          <div class="section-head">
+            <h2>📅 手机系统日历提醒（彻底防忘）</h2>
+          </div>
+          <article class="card settings-card">
+            <p class="card-desc">一键生成 <code>.ics</code> 康复日程，导入安卓系统日历后，自动为你排好<strong>早中晚训练闹钟、20天服药提醒、12/13拆棉花腿、12/23拆线及所有阶段解锁提醒</strong>。</p>
+            <div class="time-grid">
+              <label class="time-field">
+                <span>上午训练</span>
+                <input type="time" id="remMorning" value="09:30">
+              </label>
+              <label class="time-field">
+                <span>下午训练</span>
+                <input type="time" id="remAfternoon" value="14:30">
+              </label>
+              <label class="time-field">
+                <span>晚间打卡</span>
+                <input type="time" id="remEvening" value="19:30">
+              </label>
+              <label class="time-field">
+                <span>每日服药</span>
+                <input type="time" id="remMed" value="09:00">
+              </label>
+            </div>
+            <button type="button" class="btn-primary btn-full" id="downloadIcsBtn">一键导出 90 天康复日历 (.ics)</button>
+            <p class="muted-note">安卓手机下载后，在通知栏或文件管理中直接点击该 <code>.ics</code> 文件，选择「系统日历」即可批量导入。</p>
+          </article>
+        </section>
+
+        <section class="section-block">
+          <div class="section-head">
+            <h2>📱 添加到安卓手机桌面（像原生 App 一样用）</h2>
+          </div>
+          <article class="card settings-card">
+            <button type="button" class="btn-primary btn-full" id="pwaInstallBtn" hidden>一键安装到手机桌面</button>
+            <ol class="install-steps">
+              <li>用手机自带浏览器或 <strong>Chrome / Edge</strong> 打开本网址（不要停留在微信内置浏览器）。</li>
+              <li>点击右上角菜单 <strong>「⋮」</strong> → 选择 <strong>「添加到主屏幕」</strong> 或 <strong>「安装应用」</strong>。</li>
+              <li>桌面就会出现「左膝康复」图标，以后像 App 一样一键全屏打开，断网也能正常计时打卡！</li>
+            </ol>
+          </article>
+        </section>
+
+        <section class="section-block">
+          <div class="section-head">
+            <h2>⚙️ 个人偏好与基准日期</h2>
+          </div>
+          <article class="card settings-card">
+            <div class="setting-item">
+              <label for="surgeryDateInput">
+                <strong>手术日期（Day 0）</strong>
+                <span>默认 2026-12-09，今天为术后第 1 天</span>
+              </label>
+              <input type="date" id="surgeryDateInput" class="date-input">
+            </div>
+            <div class="setting-item">
+              <label for="soundToggle">
+                <strong>陪练柔和提示音</strong>
+                <span>节拍切换与休息结束时播放轻柔提示音</span>
+              </label>
+              <input type="checkbox" id="soundToggle" class="switch-input">
+            </div>
+            <div class="setting-item">
+              <label for="vibrateToggle">
+                <strong>安卓触觉震动反馈</strong>
+                <span>不看屏幕也能靠手心微震跟着节奏练</span>
+              </label>
+              <input type="checkbox" id="vibrateToggle" class="switch-input">
+            </div>
+          </article>
+        </section>
+
+        <section class="section-block">
+          <article class="card disclaimer-card">
+            <h3>🏥 安全与医疗声明</h3>
+            <p>本工具严格整理自你的北京清华长庚医院《术后康复运动》《康复训练》《出院指导》及医生手写批注，仅作日常训练陪练与记录辅助，<strong>不可替代面诊医疗决策</strong>。如复诊时主治医生调整了角度或训练进度，请一切以医生最新医嘱为准。</p>
+          </article>
+        </section>
+      </section>
+    </main>
+
+    <!-- 底部导航栏 -->
+    <nav class="bottom-nav" aria-label="主导航">
+      <button type="button" class="nav-item is-active" data-tab="today" aria-current="page">
+        <span class="nav-icon" aria-hidden="true">🎯</span>
+        <span>今日</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="roadmap">
+        <span class="nav-icon" aria-hidden="true">🗺️</span>
+        <span>路线图</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="progress">
+        <span class="nav-icon" aria-hidden="true">📊</span>
+        <span>打卡</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="settings">
+        <span class="nav-icon" aria-hidden="true">🔔</span>
+        <span>提醒</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 轻量 Toast 提示 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ==================== 弹窗 1: 动作详情与医院示范图 ==================== -->
+  <dialog id="detailDialog" class="modal-sheet" closedby="any" aria-labelledby="detailTitle">
+    <div class="modal-head">
+      <div>
+        <span class="modal-tag" id="detailCategory">肌力唤醒</span>
+        <h1 class="modal-title" id="detailTitle">动作名称</h1>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="close-btn" aria-label="关闭详情">✕</button>
+      </form>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn-primary btn-full" id="detailStartCoachBtn">开始跟着练</button>
+    </div>
+  </dialog>
+
+  <!-- ==================== 弹窗 2: 沉浸式陪练 / 节拍器 / 计时器 ==================== -->
+  <dialog id="coachDialog" class="modal-sheet modal-sheet--coach" closedby="any" aria-labelledby="coachTitle">
+    <div class="modal-head">
+      <div>
+        <span class="modal-tag" id="coachTag">陪练模式</span>
+        <h1 class="modal-title" id="coachTitle">踝泵练习</h1>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="close-btn" aria-label="关闭陪练">✕</button>
+      </form>
+    </div>
+    <div class="modal-body" id="coachBody"></div>
+  </dialog>
+
+  <!-- ==================== 弹窗 3: 医院复诊摘要 ==================== -->
+  <dialog id="reportDialog" class="modal-sheet" closedby="any" aria-labelledby="reportTitle">
+    <div class="modal-head">
+      <div>
+        <span class="modal-tag">北京清华长庚医院复诊参考</span>
+        <h1 class="modal-title" id="reportTitle">近 7 天康复摘要</h1>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="close-btn" aria-label="关闭报告">✕</button>
+      </form>
+    </div>
+    <div class="modal-body">
+      <pre class="report-pre" id="reportPre" role="region" aria-labelledby="reportTitle" tabindex="0"></pre>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn-primary btn-full" id="copyReportBtn">一键复制复诊摘要</button>
+    </div>
+  </dialog>
+
+  <!-- ==================== 弹窗 4: 恢复备份 ==================== -->
+  <dialog id="importDialog" class="modal-sheet" closedby="any" aria-labelledby="importTitle">
+    <div class="modal-head">
+      <div>
+        <span class="modal-tag">数据迁移</span>
+        <h1 class="modal-title" id="importTitle">恢复康复打卡数据</h1>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="close-btn" aria-label="关闭">✕</button>
+      </form>
+    </div>
+    <div class="modal-body">
+      <p class="card-desc">粘贴之前导出的 JSON 备份内容，或直接选择备份文件：</p>
+      <input type="file" id="importFileInput" accept=".json,application/json" class="file-input">
+      <textarea id="importTextarea" class="backup-textarea" rows="6" placeholder="在此粘贴备份 JSON 文本..."></textarea>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn-primary btn-full" id="confirmImportBtn">确认恢复并覆盖当前记录</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
